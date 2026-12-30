@@ -3,77 +3,218 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>SeatHold · Reservation lab</title>
+    <meta name="theme-color" content="#101012" />
+    <title>SeatHold — Race for the last seat</title>
     <link rel="stylesheet" href="/style.css" />
     <script src="/app.js" defer></script>
   </head>
   <body>
     <header>
-      <a class="brand" href="/"><i></i>SeatHold</a>
-      <nav>
-        <a href="/architecture.svg">Architecture</a
-        ><a href="/docs">API reference ↗</a>
-      </nav>
-    </header>
-    <main>
-      <div class="overline">
-        <span></span>Reservation lab &nbsp; / &nbsp; 01
+      <div class="wrap bar">
+        <a class="brand" href="/"
+          ><svg
+            width="34"
+            height="34"
+            viewBox="0 0 34 34"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M7 4Q6 4 6 7L7 19H27L28 7Q28 4 25 4Z" />
+            <path
+              d="M0 15Q0 13 2 13H4L5 22H29L30 13H32Q34 13 34 15L32 27Q32 29 29 29H5Q2 29 2 27Z"
+            /></svg
+          >SeatHold</a
+        >
+        <nav>
+          <a href="/architecture.svg">Architecture</a>
+          <a href="https://github.com/manenim/seathold">GitHub</a>
+          <a class="docs" href="/docs"
+            >API reference
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 15 15 5M5 5h10v10" /></svg
+          ></a>
+        </nav>
       </div>
-      <h1>Who gets the last seat?</h1>
-      <p>
-        Send two competing requests to the same seat. Inspect the winner, replay
-        the response and see what happens when the hold expires.
-      </p>
-      <div class="grid">
-        <section class="ticket">
-          <div class="top">
-            <b>Hall 01</b><small id="event">Private demo</small>
+    </header>
+    <main class="wrap">
+      <section class="intro">
+        <h1>Who gets the last seat?</h1>
+        <p>
+          Pick a seat and send two bookings at once. Only one buyer can hold it.
+        </p>
+      </section>
+      <div class="layout">
+        <section class="theatre" aria-label="Auditorium">
+          <div class="screen" aria-hidden="true">
+            <svg viewBox="0 0 600 92" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="light" x2="0" y2="1">
+                  <stop stop-color="#ff8c52" stop-opacity=".42" />
+                  <stop offset="1" stop-color="#ef622e" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="rim">
+                  <stop stop-color="#eb5729" stop-opacity="0" />
+                  <stop offset=".22" stop-color="#ff985f" />
+                  <stop offset=".5" stop-color="#fff0ca" />
+                  <stop offset=".78" stop-color="#ff985f" />
+                  <stop offset="1" stop-color="#eb5729" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M0 39Q300 -18 600 39V92H0Z" fill="url(#light)" />
+              <path
+                d="M0 39Q300 -18 600 39"
+                stroke="url(#rim)"
+                stroke-width="3"
+                fill="none"
+              /></svg
+            >Screen
           </div>
-          <div class="stage">STAGE</div>
-          <div id="map" aria-label="Select a seat"></div>
+          <div id="map" role="group" aria-label="Select a seat"></div>
           <div class="legend">
             <span>Available</span><span>Selected</span><span>Held</span
             ><span>Sold</span>
           </div>
-          <div class="cut"></div>
-          <div class="bottom">
-            <div><small>Seat</small><strong id="selected">A7</strong></div>
-            <div>
-              <small>Hold remaining</small><strong id="time">02:00</strong>
-            </div>
-            <button id="race">Race two buyers →</button>
-          </div>
         </section>
-        <section class="trace">
+        <section class="panel" aria-label="Reservation controls">
           <div class="top">
-            <b>Request log</b
-            ><button class="link" id="reset">Reset demo</button>
+            <h2>Seat <span id="selected">A7</span></h2>
+            <span class="clock" title="Hold duration"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="13.5" r="8.3" />
+                <path d="M12 9v5l3 1M10 2h4M19 6l1-1" /></svg
+              ><span id="time">02:00</span></span
+            >
           </div>
-          <div id="log" role="log" aria-label="Requests">
-            <p>
-              Choose a seat, then start the race. You’ll see each HTTP response
-              here.
-            </p>
+          <div class="buyers">
+            <div>
+              <svg viewBox="0 0 64 64" role="img" aria-label="Ada">
+                <circle cx="32" cy="32" r="32" fill="#f1c499" />
+                <clipPath id="round">
+                  <circle cx="32" cy="32" r="32" />
+                </clipPath>
+                <g clip-path="url(#round)">
+                  <path
+                    fill="#241b21"
+                    d="M15 45C4 44 6 29 11 26Q8 14 20 13C24 2 40 4 42 11Q55 10 54 25C67 42 45 50 33 48Z"
+                  />
+                  <path fill="#873d28" d="M24 35v12L12 57h40L39 46V34Z" />
+                  <path
+                    fill="#bf6744"
+                    d="M18 30Q20 14 33 15T46 29Q53 25 49 35L45 36C41 49 24 47 20 36Q13 35 15 29Z"
+                  />
+                  <path
+                    fill="#251a1d"
+                    d="M16 30Q14 9 35 12Q50 14 47 30Q40 27 38 19Q32 27 16 30Z"
+                  />
+                  <path
+                    fill="#fc633b"
+                    d="M4 65Q10 50 24 46Q32 54 40 46Q58 51 60 65Z"
+                  />
+                  <path
+                    stroke="white"
+                    fill="none"
+                    stroke-width="1.8"
+                    d="M29 37q4 4 9-1"
+                  />
+                  <g fill="#27191b">
+                    <circle cx="26" cy="30" r="1.7" />
+                    <circle cx="39" cy="30" r="1.7" />
+                  </g>
+                  <g fill="#ffe08a">
+                    <circle cx="18" cy="37" r="2.6" />
+                    <circle cx="47" cy="37" r="2.6" />
+                  </g>
+                </g></svg
+              ><b>Ada</b><span id="ada">Ready</span>
+            </div>
+            <em>vs</em>
+            <div>
+              <svg viewBox="0 0 64 64" role="img" aria-label="Ben">
+                <circle cx="32" cy="32" r="32" fill="#b9cced" />
+                <g clip-path="url(#round)">
+                  <path
+                    fill="#1f1920"
+                    d="M16 31Q10 4 29 10L43 6Q42 11 48 9Q56 17 47 34Z"
+                  />
+                  <path fill="#ad6043" d="M24 39V54H40V39Z" />
+                  <path
+                    fill="#da8560"
+                    d="M18 30Q12 27 15 35L19 36Q21 46 32 46Q44 46 45 36Q53 34 48 29L46 30L43 18Q33 23 21 20Z"
+                  />
+                  <path
+                    fill="#29202a"
+                    d="M18 32Q32 47 46 32Q45 47 32 47T18 32Z"
+                  />
+                  <path
+                    stroke="#fff"
+                    d="M28 38q4 4 8 0"
+                    fill="none"
+                    stroke-width="1.5"
+                  />
+                  <g stroke="#191929" stroke-width="2" fill="none">
+                    <circle cx="25" cy="30" r="5.5" />
+                    <circle cx="39" cy="30" r="5.5" />
+                    <path d="M31 30h3" />
+                  </g>
+                  <circle cx="25" cy="30" r="1.5" />
+                  <circle cx="39" cy="30" r="1.5" />
+                  <path
+                    fill="#425eb1"
+                    d="M5 66Q7 48 24 47Q32 55 40 47Q56 48 59 66Z"
+                  />
+                </g></svg
+              ><b>Ben</b><span id="ben">Ready</span>
+            </div>
           </div>
-          <div class="actions">
-            <button id="retry" disabled>Retry winner</button
-            ><button id="expire" disabled>Expire &amp; rebook</button
-            ><button id="confirm" disabled>Confirm</button
-            ><button id="cancel" disabled>Release</button>
+          <button id="race">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M7 4L20 12L7 20Z"
+                stroke-linejoin="round"
+                fill="currentColor"
+              /></svg
+            ><span>Race two buyers</span>
+          </button>
+          <div class="actions" hidden>
+            <button id="confirm">Confirm</button
+            ><button id="cancel">Release</button
+            ><button id="retry">Retry winner</button
+            ><button
+              id="expire"
+              title="Advance the event clock for all seats by 121 seconds"
+            >
+              Expire &amp; rebook
+            </button>
           </div>
+          <p id="feedback" role="status">
+            The winner has two minutes to confirm.
+          </p>
         </section>
       </div>
-      <p id="feedback" role="status">
-        Private demo events last up to 30 minutes and reset on server restart.
-      </p>
-      <details>
-        <summary>Seat history</summary>
-        <div id="history">No transitions yet.</div>
-      </details>
+      <section class="activity">
+        <div class="top">
+          <div class="tabs">
+            <button aria-pressed="true" aria-controls="log" id="requests">
+              Request log</button
+            ><button aria-pressed="false" aria-controls="history" id="timeline">
+              Seat history
+            </button>
+          </div>
+          <button id="reset">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" /></svg
+            >Reset demo
+          </button>
+        </div>
+        <div id="log" role="log" aria-label="Requests">
+          <p>Run a race to inspect the HTTP responses.</p>
+        </div>
+        <div id="history" hidden>No seat changes yet.</div>
+      </section>
       <footer>
-        <a href="/report.json">100-client benchmark ↗</a
-        ><a href="/openapi.json">OpenAPI JSON ↗</a
-        ><a href="/source.zip">Download source ↓</a>
+        <span id="event">Private demo</span><a href="/report.json">Benchmark</a
+        ><a href="/openapi.json">OpenAPI JSON</a
+        ><a href="/source.zip">Download source</a>
       </footer>
     </main>
   </body>

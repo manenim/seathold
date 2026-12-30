@@ -5,8 +5,27 @@ let token,
   busy = false,
   offset = 0;
 const winners = new Map();
+function tab(history) {
+  by("log").hidden = history;
+  by("history").hidden = !history;
+  by("requests").setAttribute("aria-pressed", String(!history));
+  by("timeline").setAttribute("aria-pressed", String(history));
+}
+by("requests").onclick = () => tab(false);
+by("timeline").onclick = () => tab(true);
 function showClock() {
   const s = seats.find((x) => x.seat === chosen);
+  if (
+    !busy &&
+    seats.some(
+      (row) =>
+        row.state === "held" &&
+        Date.parse(row.expiresAt) <= Date.now() + offset,
+    )
+  ) {
+    run(refresh);
+    return;
+  }
   const seconds =
     s?.state === "held"
       ? Math.max(
@@ -33,7 +52,36 @@ function paint() {
     b.setAttribute("aria-label", b.textContent + " " + b.className);
     b.disabled = busy;
   }
-  const state = seats.find((s) => s.seat === chosen)?.state;
+  const selected = seats.find((s) => s.seat === chosen);
+  const state = selected?.state || "available";
+  const held = state === "held";
+  document.querySelector(".panel").classList.toggle("pending", busy);
+  document.querySelector(".actions").hidden = !held;
+  by("race").hidden = held;
+  by("race").querySelector("span").textContent = busy
+    ? "Sending requests…"
+    : state === "confirmed"
+      ? "Seat sold"
+      : "Race two buyers";
+  by("time").parentElement.title = held ? "Time remaining" : "Hold duration";
+  for (const name of ["Ada", "Ben"]) {
+    const el = by(name.toLowerCase());
+    const winner = selected?.buyer === name;
+    const competed = selected?.buyer === "Ada" || selected?.buyer === "Ben";
+    el.className = winner ? "won" : competed ? "lost" : "";
+    el.textContent = winner
+      ? held
+        ? "201 · Held"
+        : "Confirmed"
+      : competed
+        ? "409 · Conflict"
+        : selected?.buyer
+          ? "Out of race"
+          : busy
+            ? "Waiting"
+            : "Ready";
+  }
+
   for (const id of ["confirm", "cancel", "expire"])
     by(id).disabled = busy || state !== "held";
   by("retry").disabled = busy || !winners.has(chosen);
@@ -43,8 +91,17 @@ function paint() {
 for (const name of ["A5", "A6", "A7", "A8", "B5", "B6", "B7", "B8"]) {
   const b = document.createElement("button");
   b.textContent = name;
+  b.append(document.createElement("i"), document.createElement("i"));
   b.onclick = () => {
     chosen = name;
+    const seat = seats.find((s) => s.seat === chosen);
+    by("feedback").textContent = seat?.buyer
+      ? seat.buyer +
+        (seat.state === "held" ? " holds " : " confirmed ") +
+        chosen +
+        "."
+      : "The winner has two minutes to confirm.";
+
     paint();
     showClock();
   };
@@ -63,6 +120,8 @@ function log(label, status, data) {
   d.append(sum, pre);
   by("log").querySelector("p")?.remove();
   by("log").prepend(d);
+  by("log").scrollTop = 0;
+  tab(false);
 }
 async function send(route, method, label, key, payload) {
   const headers = {};
@@ -92,16 +151,24 @@ async function start() {
   token = null;
   winners.clear();
   seats = [];
-  by("log").replaceChildren();
+  tab(false);
+  const message = document.createElement("p");
+  message.textContent = "Run a race to inspect the HTTP responses.";
+  by("log").replaceChildren(message);
   by("history").textContent = "No transitions yet.";
   const { data } = await send("sessions", "POST");
   token = data.token;
-  by("event").textContent = "Event " + data.eventId.slice(0, 8);
+  by("event").textContent =
+    "Private event " + data.eventId.slice(0, 8) + " · 30 min";
 }
 async function refresh() {
   const { data } = await send("event", "GET");
   seats = data.seats;
   offset = Date.parse(data.now) - Date.now();
+  if (!data.history.length) {
+    by("history").textContent = "No seat changes yet.";
+    return;
+  }
   by("history").replaceChildren(
     ...data.history.map((h) => {
       const el = document.createElement("div");
@@ -161,18 +228,21 @@ by("race").onclick = () =>
       pair[i].payload.buyer +
       " holds " +
       chosen +
-      ". Expand a response to inspect it, or retry with the same key."
+      ". Retry the request or confirm the booking."
     );
   });
 by("reset").onclick = () =>
   run(async () => {
     chosen = "A7";
     await start();
-    return "Fresh workspace ready. Select a seat and race two buyers.";
+    return "The winner has two minutes to confirm.";
   });
 by("retry").onclick = () =>
   run(async () => {
-    await reserve(winners.get(chosen), "Replay · " + chosen);
+    if (
+      (await reserve(winners.get(chosen), "Replay · " + chosen)).status !== 201
+    )
+      throw Error("Replay failed");
     return "The original response was replayed. The hold deadline did not change.";
   });
 const current = () => seats.find((s) => s.seat === chosen).holdId;
@@ -181,7 +251,7 @@ by("expire").onclick = () =>
     const old = current();
     await send("clock", "POST", "Advance event by 121s");
     const r = make("Charlie");
-    await reserve(r);
+    if ((await reserve(r)).status !== 201) throw Error("Rebooking failed");
     winners.set(chosen, r);
     const check = await send(
       "holds/" + old + "/confirm",
