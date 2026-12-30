@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>SeatHold · API reference</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="/swagger-ui.css" />
+    <style>
+      body {
+        margin: 0;
+      }
+      nav {
+        padding: 18px 5%;
+        background: #142e2a;
+        font: 600 16px system-ui;
+      }
+      a {
+        color: #d8fa78;
+        margin-right: 22px;
+      }
+      #ui {
+        max-width: 1080px;
+        margin: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="/">← Race two buyers</a><a href="/openapi.json">OpenAPI JSON</a>
+    </nav>
+    <div id="ui"></div>
+    <script src="/swagger-ui-bundle.js"></script>
+    <script>
+      SwaggerUIBundle({
+        url: "/openapi.json",
+        dom_id: "#ui",
+        validatorUrl: null,
+        deepLinking: true,
+        defaultModelsExpandDepth: 0,
+      });
+    </script>
+  </body>
+</html>

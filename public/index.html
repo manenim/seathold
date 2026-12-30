@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SeatHold · Reservation lab</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/"><i></i>SeatHold</a>
+      <nav>
+        <a href="/architecture.svg">Architecture</a
+        ><a href="/docs">API reference ↗</a>
+      </nav>
+    </header>
+    <main>
+      <div class="overline">
+        <span></span>Reservation lab &nbsp; / &nbsp; 01
+      </div>
+      <h1>Who gets the last seat?</h1>
+      <p>
+        Send two competing requests to the same seat. Inspect the winner, replay
+        the response and see what happens when the hold expires.
+      </p>
+      <div class="grid">
+        <section class="ticket">
+          <div class="top">
+            <b>Hall 01</b><small id="event">Private demo</small>
+          </div>
+          <div class="stage">STAGE</div>
+          <div id="map" aria-label="Select a seat"></div>
+          <div class="legend">
+            <span>Available</span><span>Selected</span><span>Held</span
+            ><span>Sold</span>
+          </div>
+          <div class="cut"></div>
+          <div class="bottom">
+            <div><small>Seat</small><strong id="selected">A7</strong></div>
+            <div>
+              <small>Hold remaining</small><strong id="time">02:00</strong>
+            </div>
+            <button id="race">Race two buyers →</button>
+          </div>
+        </section>
+        <section class="trace">
+          <div class="top">
+            <b>Request log</b
+            ><button class="link" id="reset">Reset demo</button>
+          </div>
+          <div id="log" role="log" aria-label="Requests">
+            <p>
+              Choose a seat, then start the race. You’ll see each HTTP response
+              here.
+            </p>
+          </div>
+          <div class="actions">
+            <button id="retry" disabled>Retry winner</button
+            ><button id="expire" disabled>Expire &amp; rebook</button
+            ><button id="confirm" disabled>Confirm</button
+            ><button id="cancel" disabled>Release</button>
+          </div>
+        </section>
+      </div>
+      <p id="feedback" role="status">
+        Private demo events last up to 30 minutes and reset on server restart.
+      </p>
+      <details>
+        <summary>Seat history</summary>
+        <div id="history">No transitions yet.</div>
+      </details>
+      <footer>
+        <a href="/report.json">100-client benchmark ↗</a
+        ><a href="/openapi.json">OpenAPI JSON ↗</a
+        ><a href="/source.zip">Download source ↓</a>
+      </footer>
+    </main>
+  </body>
+</html>
