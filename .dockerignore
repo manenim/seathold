@@ -1,0 +1,10 @@
+.git
+.vercel
+.env*
+node_modules
+dist
+public/swagger*
+public/openapi.json
+
+.local-pg/
+public/source.zip

@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: seathold
+      POSTGRES_PASSWORD: localdemo
+      POSTGRES_DB: seathold
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seathold"]
+      interval: 2s
+      timeout: 3s
+      retries: 25
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:3100:3100"]
+    environment:
+      DATABASE_URL: postgres://seathold:localdemo@db:5432/seathold
+      TEST_DATABASE_URL: postgres://seathold:localdemo@db:5432/seathold
+      AUTO_MIGRATE: "true"

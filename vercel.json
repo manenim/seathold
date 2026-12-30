@@ -1,0 +1,1 @@
+{"framework":"nestjs","buildCommand":"npm run build","functions":{"src/main.ts":{"includeFiles":"{migrations/**,public/**}"}}}

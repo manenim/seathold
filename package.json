@@ -1,0 +1,37 @@
+{
+ "name": "seathold",
+ "version": "1.0.0",
+ "private": true,
+ "engines": {
+  "node": ">=22"
+ },
+ "scripts": {
+  "build": "tsc && node scripts.cjs",
+  "start": "node dist/main.js",
+  "dev": "npm run build && npm start",
+  "test": "npm run build && node tests/integration.cjs",
+  "bench": "node tests/integration.cjs --bench",
+  "migrate": "node dist/migrate.js"
+ },
+ "dependencies": {
+  "@nestjs/common": "^11.1.0",
+  "@nestjs/core": "^11.1.0",
+  "@nestjs/platform-fastify": "^11.1.0",
+  "@opentelemetry/instrumentation-http": "^0.303.0",
+  "@opentelemetry/instrumentation-pg": "^0.80.0",
+  "@opentelemetry/sdk-node": "^0.303.0",
+  "fastify": "^5.6.0",
+  "pg": "^8.16.0",
+  "reflect-metadata": "^0.2.2",
+  "rxjs": "^7.8.2",
+  "swagger-ui-dist": "^5.29.0"
+ },
+ "devDependencies": {
+  "@apidevtools/swagger-parser": "^13.1.1",
+  "@types/node": "^24",
+  "@types/pg": "^8.15.0",
+  "fflate": "^0.8.4",
+  "prettier": "^3.10.3",
+  "typescript": "~5.9.3"
+ }
+}
